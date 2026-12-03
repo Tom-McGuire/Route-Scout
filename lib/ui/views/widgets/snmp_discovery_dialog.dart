@@ -1,10 +1,10 @@
 import 'package:dart_snmp/dart_snmp.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/domain/models/switch_discovery_info.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
-import 'package:net_route_scout/data/services/snmp_switch_service.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/domain/models/switch_discovery_info.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/data/services/snmp_switch_service.dart';
 
 class SnmpDiscoveryDialog extends StatefulWidget {
   final NetworkNode? initialNode;

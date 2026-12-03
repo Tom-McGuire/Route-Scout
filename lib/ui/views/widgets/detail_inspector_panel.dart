@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/core/constants.dart';
-import 'package:net_route_scout/domain/models/interface_health_stats.dart';
-import 'package:net_route_scout/domain/models/network_edge.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/domain/models/switch_poe_status.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/core/constants.dart';
+import 'package:route_scout/domain/models/interface_health_stats.dart';
+import 'package:route_scout/domain/models/network_edge.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/domain/models/switch_poe_status.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
 import 'edit_device_dialog.dart';
 
 class DetailInspectorPanel extends StatelessWidget {

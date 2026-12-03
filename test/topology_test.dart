@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/data/repositories/topology_repository.dart';
-import 'package:net_route_scout/data/services/demo_data_generator.dart';
-import 'package:net_route_scout/domain/models/trace_hop.dart';
-import 'package:net_route_scout/domain/models/trace_result.dart';
+import 'package:route_scout/data/repositories/topology_repository.dart';
+import 'package:route_scout/data/services/demo_data_generator.dart';
+import 'package:route_scout/domain/models/trace_hop.dart';
+import 'package:route_scout/domain/models/trace_result.dart';
 
 void main() {
   group('TopologyRepository Tests', () {

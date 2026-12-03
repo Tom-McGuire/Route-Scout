@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/main.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/main.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
 
 void main() {
   testWidgets('NetRouteScoutApp launches and renders 5-tier desktop layout', (WidgetTester tester) async {
@@ -15,7 +15,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify Title & Subtitle
-    expect(find.text('NET ROUTE SCOUT'), findsOneWidget);
+    expect(find.text('ROUTE SCOUT'), findsOneWidget);
     expect(find.text('Visual Network Topology Mapper'), findsOneWidget);
 
     // Verify Controls & Buttons

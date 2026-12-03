@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/data/services/shared_device_service.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/data/services/shared_device_service.dart';
+import 'package:route_scout/domain/models/network_node.dart';
 
 class EditDeviceDialog extends StatefulWidget {
   final NetworkNode? node;

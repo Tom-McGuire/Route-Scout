@@ -1,6 +1,6 @@
 {
-    "name": "net_route_scout",
-    "short_name": "net_route_scout",
+    "name": "Route Scout",
+    "short_name": "Route Scout",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

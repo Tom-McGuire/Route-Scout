@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/domain/models/topology_diff_result.dart';
-import 'package:net_route_scout/domain/models/topology_snapshot.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/domain/models/topology_diff_result.dart';
+import 'package:route_scout/domain/models/topology_snapshot.dart';
 
 class DiffSummaryDrawer extends StatelessWidget {
   final TopologySnapshot baseline;

@@ -1,8 +1,8 @@
-# Inter-App Integration Specification: Net Route Scout ↔ ARP Scout
+# Inter-App Integration Specification: Route Scout ↔ ARP Scout
 
-> **Target Audience**: AI Agent / Developer managing **Net Route Scout** (`net_route_scout`, project folder `route-tracer`)  
+> **Target Audience**: AI Agent / Developer managing **Route Scout** (`route_scout`, project folder `route-tracer`)  
 > **Companion Application**: **ARP Scout** (`arp_scout`, located at `../ARP-Scout`)  
-> **Goal**: Allow Net Route Scout to (1) accept incoming trace targets from ARP Scout with the matching network adapter pre-selected, and (2) launch or command ARP Scout to sweep a discovered subnet directly from any node on the topology diagram.
+> **Goal**: Allow Route Scout to (1) accept incoming trace targets from ARP Scout with the matching network adapter pre-selected, and (2) launch or command ARP Scout to sweep a discovered subnet directly from any node on the topology diagram.
 
 ---
 
@@ -14,7 +14,7 @@ The two applications communicate via:
 3. **Custom URI Scheme** (optional deep linking: `netroutescout://` and `arpscout://`).
 
 ### Well-Known Loopback IPC Ports
-* **Net Route Scout Listener Port**: `44101`
+* **Route Scout Listener Port**: `44101`
 * **ARP Scout Listener Port**: `44102`
 
 ### Shared Parameter Specification
@@ -29,9 +29,9 @@ The two applications communicate via:
 
 ---
 
-## 2. Inbound: Accepting Trace Commands in Net Route Scout
+## 2. Inbound: Accepting Trace Commands in Route Scout
 
-When ARP Scout launches Net Route Scout (e.g. user right-clicks a host and clicks *"Trace Route in Net Route Scout"*):
+When ARP Scout launches Route Scout (e.g. user right-clicks a host and clicks *"Trace Route in Route Scout"*):
 1. Parse `--target`, `--adapter-ip`, `--adapter-name`, and `--auto-start`.
 2. Match the exact physical network adapter from `NetworkAdapterService.getAvailableAdapters()`.
 3. Set the target IP into the input bar.
@@ -108,7 +108,7 @@ void selectMatchingAdapter({String? adapterIp, String? adapterName}) {
 
 ---
 
-## 3. Outbound: Launching ARP Scout from Net Route Scout
+## 3. Outbound: Launching ARP Scout from Route Scout
 
 ### 3.1 UI Entrypoint
 On the **Topology Canvas** ([`lib/ui/views/widgets/topology_canvas.dart`](lib/ui/views/widgets/topology_canvas.dart)):
@@ -211,6 +211,6 @@ class InterAppLauncher {
 
 ## 4. Verification & Testing Checklist
 
-- [ ] **Warm Handoff**: Open ARP Scout, then click "Scan Subnet in ARP Scout" from a node in Net Route Scout. Confirm ARP Scout updates the subnet and triggers scan without spawning a new window.
-- [ ] **Cold Handoff**: Close Net Route Scout. Send command from ARP Scout to trace an IP. Confirm Net Route Scout launches, selects the exact network adapter, and begins tracing.
+- [ ] **Warm Handoff**: Open ARP Scout, then click "Scan Subnet in ARP Scout" from a node in Route Scout. Confirm ARP Scout updates the subnet and triggers scan without spawning a new window.
+- [ ] **Cold Handoff**: Close Route Scout. Send command from ARP Scout to trace an IP. Confirm Route Scout launches, selects the exact network adapter, and begins tracing.
 - [ ] **Adapter Parity**: Ensure that whether the adapter is matched by IP (`192.168.1.150`) or by name (`eth0` / `Wi-Fi`), both applications never diverge onto different physical NICs.

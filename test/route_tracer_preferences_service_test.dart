@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/data/services/route_tracer_preferences_service.dart';
+import 'package:route_scout/data/services/route_tracer_preferences_service.dart';
 
 void main() {
   group('RouteTracerPreferences Tests', () {

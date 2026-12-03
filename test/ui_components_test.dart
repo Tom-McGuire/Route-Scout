@@ -1,17 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/data/repositories/topology_repository.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
-import 'package:net_route_scout/ui/views/widgets/alert_banner.dart';
-import 'package:net_route_scout/ui/views/widgets/detail_inspector_panel.dart';
-import 'package:net_route_scout/ui/views/widgets/device_library_dialog.dart';
-import 'package:net_route_scout/ui/views/widgets/edit_device_dialog.dart';
-import 'package:net_route_scout/ui/views/widgets/filter_toolbar.dart';
-import 'package:net_route_scout/ui/views/widgets/route_table_view.dart';
-import 'package:net_route_scout/ui/views/widgets/top_control_bar.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/data/repositories/topology_repository.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/ui/views/widgets/alert_banner.dart';
+import 'package:route_scout/ui/views/widgets/detail_inspector_panel.dart';
+import 'package:route_scout/ui/views/widgets/device_library_dialog.dart';
+import 'package:route_scout/ui/views/widgets/edit_device_dialog.dart';
+import 'package:route_scout/ui/views/widgets/filter_toolbar.dart';
+import 'package:route_scout/ui/views/widgets/route_table_view.dart';
+import 'package:route_scout/ui/views/widgets/top_control_bar.dart';
 
 Widget createTestApp(Widget child, TopologyViewModel vm) {
   return MaterialApp(

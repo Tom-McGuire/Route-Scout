@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
-import 'package:net_route_scout/data/repositories/topology_repository.dart';
-import 'package:net_route_scout/data/services/l2_role_sniffer_service.dart';
-import 'package:net_route_scout/data/services/shared_device_service.dart';
-import 'package:net_route_scout/data/services/snmp_switch_service.dart';
-import 'package:net_route_scout/domain/models/igmp_vlan_status.dart';
-import 'package:net_route_scout/domain/models/network_edge.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/domain/models/stp_port_info.dart';
-import 'package:net_route_scout/domain/models/switch_discovery_info.dart';
-import 'package:net_route_scout/domain/models/trace_hop.dart';
-import 'package:net_route_scout/domain/models/trace_result.dart';
+import 'package:route_scout/data/repositories/topology_repository.dart';
+import 'package:route_scout/data/services/l2_role_sniffer_service.dart';
+import 'package:route_scout/data/services/shared_device_service.dart';
+import 'package:route_scout/data/services/snmp_switch_service.dart';
+import 'package:route_scout/domain/models/igmp_vlan_status.dart';
+import 'package:route_scout/domain/models/network_edge.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/domain/models/stp_port_info.dart';
+import 'package:route_scout/domain/models/switch_discovery_info.dart';
+import 'package:route_scout/domain/models/trace_hop.dart';
+import 'package:route_scout/domain/models/trace_result.dart';
 
 class _FakeSharedDeviceService extends SharedDeviceService {
   final Map<String, SharedDeviceResolvedInfo> _byMac;

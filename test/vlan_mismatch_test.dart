@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/domain/models/network_edge.dart';
-import 'package:net_route_scout/domain/models/port_vlan_config.dart';
+import 'package:route_scout/domain/models/network_edge.dart';
+import 'package:route_scout/domain/models/port_vlan_config.dart';
 
 void main() {
   group('PortVlanConfig', () {

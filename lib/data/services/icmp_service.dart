@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:network_suite_shared/network_suite_shared.dart';
 import '../../domain/models/cancellation_token.dart';
 
 class IcmpPingResult {
@@ -71,106 +72,28 @@ class IcmpService {
     return '${(num >> 24) & 0xFF}.${(num >> 16) & 0xFF}.${(num >> 8) & 0xFF}.${num & 0xFF}';
   }
 
-  /// Calculates total hosts in a target specification without capping.
-  static int calculateTargetCount(String input) {
-    final trimmed = input.trim();
-    if (trimmed.isEmpty) return 0;
-
-    if (trimmed.contains('/')) {
-      final parts = trimmed.split('/');
-      if (parts.length != 2) return 0;
-      final baseIp = parts[0].trim();
-      final prefix = int.tryParse(parts[1].trim());
-      if (!isValidIpv4(baseIp) || prefix == null || prefix < 8 || prefix > 32) return 0;
-      if (prefix >= 31) return (1 << (32 - prefix));
-      return (1 << (32 - prefix)) - 2;
-    }
-
-    if (trimmed.contains('-')) {
-      final parts = trimmed.split('-');
-      if (parts.length != 2) return 0;
-      final startStr = parts[0].trim();
-      final endStr = parts[1].trim();
-      if (!isValidIpv4(startStr)) return 0;
-      final startNum = ipv4ToInt(startStr);
-      int endNum;
-      if (endStr.contains('.')) {
-        if (!isValidIpv4(endStr)) return 0;
-        endNum = ipv4ToInt(endStr);
-      } else {
-        final lastOctet = int.tryParse(endStr);
-        if (lastOctet == null || lastOctet < 0 || lastOctet > 255) return 0;
-        final octets = startStr.split('.');
-        endNum = ipv4ToInt('${octets[0]}.${octets[1]}.${octets[2]}.$lastOctet');
-      }
-      if (endNum < startNum) return 0;
-      return endNum - startNum + 1;
-    }
-
-    if (isValidIpv4(trimmed)) return 1;
-    return 0;
+  /// Parses a single- or multi-range IPv4 target specification using the
+  /// shared [TargetRangeParser] (supports `,`, `&`, `;`, and newline delimiters,
+  /// standard & shorthand 3-octet CIDRs, short/full hyphenated ranges, and single IPs).
+  static TargetExpansionResult parseTargetSpec(
+    String input, {
+    int maxHosts = TargetRangeParser.defaultMaxHosts,
+  }) {
+    return TargetRangeParser.parse(input, maxHosts: maxHosts);
   }
 
-  /// Expands CIDR (192.168.1.0/24), range (10.0.0.1-50 or 10.0.0.1-10.0.0.50), or single IP.
-  static List<String> expandTargetSpec(String input, {int maxHosts = 1024}) {
-    final trimmed = input.trim();
-    if (trimmed.isEmpty) return const [];
+  /// Calculates total unique hosts in a single- or multi-range target specification without capping.
+  static int calculateTargetCount(String input) {
+    return TargetRangeParser.parse(input, maxHosts: 0).totalUncappedCount;
+  }
 
-    // 1. CIDR notation: 192.168.1.0/24 down to /8
-    if (trimmed.contains('/')) {
-      final parts = trimmed.split('/');
-      if (parts.length != 2) return const [];
-      final baseIp = parts[0].trim();
-      final prefix = int.tryParse(parts[1].trim());
-      if (!isValidIpv4(baseIp) || prefix == null || prefix < 8 || prefix > 32) {
-        return const [];
-      }
-      if (prefix == 32) return [baseIp];
-
-      final ipNum = ipv4ToInt(baseIp);
-      final hostBits = 32 - prefix;
-      final mask = (0xFFFFFFFF << hostBits) & 0xFFFFFFFF;
-      final network = ipNum & mask;
-      final broadcast = network | ((1 << hostBits) - 1);
-
-      final startIp = prefix >= 31 ? network : network + 1;
-      final endIp = prefix >= 31 ? broadcast : broadcast - 1;
-      final count = (endIp - startIp + 1).clamp(0, maxHosts);
-
-      return List<String>.generate(count, (i) => intToIpv4(startIp + i));
-    }
-
-    // 2. Hyphenated range: 192.168.1.1-192.168.1.50 or 192.168.1.1-50
-    if (trimmed.contains('-')) {
-      final parts = trimmed.split('-');
-      if (parts.length != 2) return const [];
-      final startStr = parts[0].trim();
-      final endStr = parts[1].trim();
-      if (!isValidIpv4(startStr)) return const [];
-      final startNum = ipv4ToInt(startStr);
-
-      int endNum;
-      if (endStr.contains('.')) {
-        if (!isValidIpv4(endStr)) return const [];
-        endNum = ipv4ToInt(endStr);
-      } else {
-        final lastOctet = int.tryParse(endStr);
-        if (lastOctet == null || lastOctet < 0 || lastOctet > 255) return const [];
-        final octets = startStr.split('.');
-        endNum = ipv4ToInt('${octets[0]}.${octets[1]}.${octets[2]}.$lastOctet');
-      }
-
-      if (endNum < startNum) return const [];
-      final count = (endNum - startNum + 1).clamp(0, maxHosts);
-      return List<String>.generate(count, (i) => intToIpv4(startNum + i));
-    }
-
-    // 3. Single IPv4
-    if (isValidIpv4(trimmed)) {
-      return [trimmed];
-    }
-
-    return const [];
+  /// Expands single- or multi-range CIDR, hyphenated range, or single IPv4 targets
+  /// via [TargetRangeParser.parse], deduplicating overlapping ranges and enforcing [maxHosts].
+  static List<String> expandTargetSpec(
+    String input, {
+    int maxHosts = TargetRangeParser.defaultMaxHosts,
+  }) {
+    return TargetRangeParser.parse(input, maxHosts: maxHosts).hosts;
   }
 
   /// Sends a single ICMP echo probe to [ip].

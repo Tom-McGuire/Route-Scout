@@ -13,6 +13,7 @@ class RouteTracerPreferences {
     this.customSwitchLinks = const {},
     this.customSwitchPorts = const {},
     this.lastSnmpCommunity = 'public',
+    this.savedTargetProfiles = const {},
   });
 
   final bool showAutoDetected;
@@ -23,6 +24,7 @@ class RouteTracerPreferences {
   final Map<String, String> customSwitchLinks;
   final Map<String, String> customSwitchPorts;
   final String lastSnmpCommunity;
+  final Map<String, String> savedTargetProfiles;
 
   RouteTracerPreferences copyWith({
     bool? showAutoDetected,
@@ -33,6 +35,7 @@ class RouteTracerPreferences {
     Map<String, String>? customSwitchLinks,
     Map<String, String>? customSwitchPorts,
     String? lastSnmpCommunity,
+    Map<String, String>? savedTargetProfiles,
   }) {
     return RouteTracerPreferences(
       showAutoDetected: showAutoDetected ?? this.showAutoDetected,
@@ -43,6 +46,7 @@ class RouteTracerPreferences {
       customSwitchLinks: customSwitchLinks ?? this.customSwitchLinks,
       customSwitchPorts: customSwitchPorts ?? this.customSwitchPorts,
       lastSnmpCommunity: lastSnmpCommunity ?? this.lastSnmpCommunity,
+      savedTargetProfiles: savedTargetProfiles ?? this.savedTargetProfiles,
     );
   }
 
@@ -55,6 +59,7 @@ class RouteTracerPreferences {
         'customSwitchLinks': customSwitchLinks,
         'customSwitchPorts': customSwitchPorts,
         'lastSnmpCommunity': lastSnmpCommunity,
+        'savedTargetProfiles': savedTargetProfiles,
       };
 
   factory RouteTracerPreferences.fromJson(Map<String, dynamic> json) {
@@ -104,6 +109,11 @@ class RouteTracerPreferences {
         ? json['lastSnmpCommunity'] as String
         : 'public';
 
+    final rawProfiles = json['savedTargetProfiles'];
+    final targetProfiles = rawProfiles is Map
+        ? rawProfiles.map((k, v) => MapEntry(k.toString(), v.toString()))
+        : <String, String>{};
+
     return RouteTracerPreferences(
       showAutoDetected: showAuto,
       hiddenDeviceMacs: hiddenSet,
@@ -113,6 +123,7 @@ class RouteTracerPreferences {
       customSwitchLinks: switchLinks,
       customSwitchPorts: switchPorts,
       lastSnmpCommunity: snmpCommunity,
+      savedTargetProfiles: targetProfiles,
     );
   }
 }

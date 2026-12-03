@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/core/constants.dart';
-import 'package:net_route_scout/domain/models/network_adapter_info.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/core/constants.dart';
+import 'package:route_scout/domain/models/network_adapter_info.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
 import 'package:provider/provider.dart';
 import 'device_library_dialog.dart';
+import 'multi_range_target_dialog.dart';
 import 'snmp_discovery_dialog.dart';
 
 class TopControlBar extends StatefulWidget {
@@ -211,7 +212,7 @@ class _TopControlBarState extends State<TopControlBar> {
                             ),
                             decoration: InputDecoration(
                               isDense: true,
-                              hintText: 'Target CIDR, IP, or Range...',
+                              hintText: 'CIDR, IP, or Multi-Range...',
                               hintStyle: TextStyle(fontSize: 11, color: AppTheme.textMuted),
                               contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                               border: InputBorder.none,
@@ -230,6 +231,45 @@ class _TopControlBarState extends State<TopControlBar> {
                                       },
                                     )
                                   : null,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Tooltip(
+                          message: 'Build Multi-Range Target',
+                          child: Container(
+                            height: 32,
+                            width: 32,
+                            decoration: BoxDecoration(
+                              color: AppTheme.inputFill,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AppTheme.borderSubtle),
+                            ),
+                            child: IconButton(
+                              icon: Icon(
+                                Icons.playlist_add,
+                                size: 16,
+                                color: isScanning ? AppTheme.textMuted : AppTheme.primaryAccent,
+                              ),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                              onPressed: isScanning
+                                  ? null
+                                  : () async {
+                                      final built = await MultiRangeTargetDialog.show(
+                                        context,
+                                        initialTarget: _targetController.text.trim(),
+                                        localHostIp: vm.localHostIp,
+                                        savedProfiles: vm.savedTargetProfiles,
+                                        onSaveProfile: vm.saveTargetProfile,
+                                        onDeleteProfile: vm.deleteTargetProfile,
+                                      );
+                                      if (built != null && mounted) {
+                                        _targetController.text = built;
+                                        _lastSyncedTarget = built;
+                                        vm.setTargetInput(built);
+                                      }
+                                    },
                             ),
                           ),
                         ),

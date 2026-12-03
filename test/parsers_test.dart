@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/data/services/arp_service.dart';
-import 'package:net_route_scout/data/services/icmp_service.dart';
-import 'package:net_route_scout/data/services/traceroute_service.dart';
-import 'package:net_route_scout/domain/models/cancellation_token.dart';
+import 'package:route_scout/data/services/arp_service.dart';
+import 'package:route_scout/data/services/icmp_service.dart';
+import 'package:route_scout/data/services/traceroute_service.dart';
+import 'package:route_scout/domain/models/cancellation_token.dart';
 
 void main() {
   group('Traceroute Output Parsers Tests', () {

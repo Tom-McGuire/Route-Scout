@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:net_route_scout/core/app_theme.dart';
+import 'package:route_scout/core/app_theme.dart';
 import '../../../data/services/l2_role_sniffer_service.dart';
 
 class L2CapturePermissionDialog extends StatelessWidget {
@@ -58,7 +58,7 @@ class L2CapturePermissionDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Net Route Scout detected ${issue.detectedToolsLabel}, but does not '
+                'Route Scout detected ${issue.detectedToolsLabel}, but does not '
                 'have permission to capture passive STP / IGMP frames on '
                 '"${issue.interfaceName}".',
                 style: TextStyle(fontSize: 13, color: AppTheme.textPrimary),
@@ -149,7 +149,7 @@ class L2CapturePermissionDialog extends StatelessWidget {
       return [
         _buildTextSuggestion(
           'Install Npcap with "Restrict Npcap driver access to Administrators only" unchecked, '
-          'or run Net Route Scout as Administrator.',
+          'or run Route Scout as Administrator.',
         ),
       ];
     }

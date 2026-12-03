@@ -15,7 +15,7 @@ class ExportService {
   }) {
     return {
       'exported_at': DateTime.now().toIso8601String(),
-      'app': 'Net Route Scout',
+      'app': 'Route Scout',
       'local_host_ip': localHostIp,
       'statistics': {
         'total_nodes': nodes.length,

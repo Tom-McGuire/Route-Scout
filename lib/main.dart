@@ -24,7 +24,7 @@ void main(List<String> args) async {
 
   final initialArgs = InterAppArguments.fromArgs(args);
 
-  // If another instance of Net Route Scout is already running, attempt warm handoff
+  // If another instance of Route Scout is already running, attempt warm handoff
   if (initialArgs.hasCommand) {
     final delivered = await InterAppIpcService.sendCommand(
       port: InterAppIpcService.routeScoutIpcPort,

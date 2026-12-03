@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/domain/models/switch_discovery_info.dart';
+import 'package:route_scout/domain/models/switch_discovery_info.dart';
 
 void main() {
   group('Switch Discovery Models Tests', () {

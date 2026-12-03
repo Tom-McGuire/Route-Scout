@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/domain/models/switch_poe_status.dart';
-import 'package:net_route_scout/domain/models/topology_diff_result.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/domain/models/switch_poe_status.dart';
+import 'package:route_scout/domain/models/topology_diff_result.dart';
 
 class NodeCardWidget extends StatelessWidget {
   final NetworkNode node;

@@ -92,6 +92,7 @@ class TopologyViewModel extends ChangeNotifier {
 
   // Preferences & Memoization State (P2, P6, I2)
   String _lastSnmpCommunity = 'public';
+  Map<String, String> _savedTargetProfiles = {};
   String? _dismissedAlertsSignature;
   bool _diffCacheDirty = true;
   TopologyDiffResult? _cachedDiffResult;
@@ -127,6 +128,7 @@ class TopologyViewModel extends ChangeNotifier {
   bool get compareToBaseline => _compareToBaseline;
   bool get showDiffDrawer => _showDiffDrawer;
   String get lastSnmpCommunity => _lastSnmpCommunity;
+  Map<String, String> get savedTargetProfiles => Map.unmodifiable(_savedTargetProfiles);
 
   TopologyDiffResult? get activeDiffResult {
     if (!_compareToBaseline || _activeBaseline == null) return null;
@@ -456,6 +458,7 @@ class TopologyViewModel extends ChangeNotifier {
       _explicitlyShownMacs = Set.from(prefs.explicitlyShownMacs);
       _selectedDeviceKeys = Set.from(prefs.selectedDeviceKeys);
       _lastSnmpCommunity = prefs.lastSnmpCommunity;
+      _savedTargetProfiles = Map.from(prefs.savedTargetProfiles);
       _repository.restoreCustomSwitches(
         switchNodeIds: prefs.customSwitchNodeIds,
         switchLinks: prefs.customSwitchLinks,
@@ -773,12 +776,12 @@ class TopologyViewModel extends ChangeNotifier {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Net Route Scout could not automatically locate the ARP Scout application on this system.',
+              'Route Scout could not automatically locate the ARP Scout application on this system.',
               style: TextStyle(color: AppTheme.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 10),
             Text(
-              'Please locate the ARP Scout executable (arp_scout.exe on Windows, arp_scout on Linux/macOS). Net Route Scout will remember this location for all future launches.',
+              'Please locate the ARP Scout executable (arp_scout.exe on Windows, arp_scout on Linux/macOS). Route Scout will remember this location for all future launches.',
               style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
             ),
           ],
@@ -886,6 +889,7 @@ class TopologyViewModel extends ChangeNotifier {
         customSwitchLinks: _repository.customSwitchLinks,
         customSwitchPorts: _repository.customSwitchPorts,
         lastSnmpCommunity: _lastSnmpCommunity,
+        savedTargetProfiles: _savedTargetProfiles,
       ),
     );
   }
@@ -896,6 +900,22 @@ class TopologyViewModel extends ChangeNotifier {
     _lastSnmpCommunity = trimmed;
     _savePreferences();
     _notify();
+  }
+
+  void saveTargetProfile(String name, String targetSpec) {
+    final cleanName = name.trim();
+    final cleanSpec = targetSpec.trim();
+    if (cleanName.isEmpty || cleanSpec.isEmpty) return;
+    _savedTargetProfiles[cleanName] = cleanSpec;
+    _savePreferences();
+    _notify();
+  }
+
+  void deleteTargetProfile(String name) {
+    if (_savedTargetProfiles.remove(name) != null) {
+      _savePreferences();
+      _notify();
+    }
   }
 
   // ==========================================
@@ -1233,9 +1253,14 @@ class TopologyViewModel extends ChangeNotifier {
   Future<void> startSweep() async {
     if (_scanProgress.isScanning) return;
 
-    final targetIps = IcmpService.expandTargetSpec(_targetInput, maxHosts: AppConstants.maxSweepHosts);
+    final parsed = IcmpService.parseTargetSpec(_targetInput, maxHosts: AppConstants.maxSweepHosts);
+    final targetIps = parsed.hosts;
     if (targetIps.isEmpty) {
-      _statusBannerText = 'Invalid target specification. Enter a valid IPv4, CIDR (e.g. 192.168.1.0/24), or range.';
+      final invalidHint = parsed.invalidTokens.isNotEmpty
+          ? ' Unrecognized: ${parsed.invalidTokens.join(', ')}.'
+          : '';
+      _statusBannerText =
+          'Invalid target specification. Enter a valid IPv4, CIDR (e.g. 192.168.1.0/24), or multi-range.$invalidHint';
       _notify();
       return;
     }
@@ -1261,9 +1286,12 @@ class TopologyViewModel extends ChangeNotifier {
       sharedName: _repository.nodes[_repository.localHostIp]?.sharedDeviceName,
     );
 
-    final totalExpected = IcmpService.calculateTargetCount(_targetInput);
-    if (totalExpected > AppConstants.maxSweepHosts) {
-      _statusBannerText = 'Target range expanded to $totalExpected hosts. Capped to first ${AppConstants.maxSweepHosts} hosts for performance.';
+    if (parsed.wasTruncated) {
+      _statusBannerText =
+          'Target range expanded to ${parsed.totalUncappedCount} hosts. Capped to first ${AppConstants.maxSweepHosts} hosts for performance.';
+    } else if (parsed.invalidTokens.isNotEmpty) {
+      _statusBannerText =
+          'Skipped unrecognized target token(s): ${parsed.invalidTokens.join(', ')}. Sweeping ${targetIps.length} valid hosts.';
     } else {
       _statusBannerText = null;
     }

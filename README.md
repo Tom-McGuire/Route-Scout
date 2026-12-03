@@ -1,7 +1,7 @@
-# Net Route Scout (Visual Topology & Multi-Hop Traceroute Mapper)
+# Route Scout (Visual Topology & Multi-Hop Traceroute Mapper)
 
 <p align="center">
-  <img src="assets/app_icon.png" width="128" height="128" alt="Net Route Scout Icon" />
+  <img src="assets/app_icon.png" width="128" height="128" alt="Route Scout Icon" />
 </p>
 
 A high-performance, dark-first desktop network diagnostic and visual topology tool built with **Flutter Desktop**, designed to discover, trace, and interactively map multi-hop network paths across local and routed infrastructure.
@@ -14,7 +14,7 @@ Part of the **Network Suite** family of standalone network utilities.
 
 Diagnosing multi-hop enterprise networks, campus subnets, or lab environments often requires running multiple command-line `traceroute` or `tracert` commands and mentally assembling how packets traverse routers, firewalls, and switches. 
 
-**Net Route Scout** automates this workflow:
+**Route Scout** automates this workflow:
 1. Accepts individual IP addresses, CIDR blocks (e.g. `192.168.1.0/24`), or IP ranges (e.g. `10.0.0.1-50`).
 2. Performs an initial rapid pre-flight ICMP sweep to eliminate dead addresses and prime the local operating system's ARP cache.
 3. Spawns an asynchronous worker pool running native operating system trace commands (`traceroute` / `tracepath` on Linux, `tracert` on Windows, `traceroute` on macOS).
@@ -57,7 +57,7 @@ Diagnosing multi-hop enterprise networks, campus subnets, or lab environments of
 - **Clean Process Lifecycle**:
   - Implements `WidgetsBindingObserver.didRequestAppExit` to ensure zero orphaned background ping or traceroute processes upon closing the application.
 
-- **Inter-App Suite Integration (ARP Scout ↔ Net Route Scout)**:
+- **Inter-App Suite Integration (ARP Scout ↔ Route Scout)**:
   - **Inbound Trace Commands**: Accepts `--target <ip>`, `--adapter-ip <ip>`, `--adapter-name <name>`, and `--auto-start` via CLI or loopback socket IPC (port `44101`), automatically selecting the matching physical network adapter.
   - **Outbound Subnet Sweeps**: Right-click any node on the Topology Canvas or Route Table, or click the action button in the Node Inspector Card to trigger a subnet sweep in **ARP Scout** via warm handoff (IPC port `44102`) or cold process launch.
 
@@ -145,7 +145,7 @@ flutter build macos --release
 > These tools are free, open-source community utilities and are not signed with expensive commercial developer certificates:
 >
 > - **Windows**: If Microsoft Defender SmartScreen appears with *"Windows protected your PC"*, click **"More info"** → **"Run anyway"**.
-> - **macOS**: Right-click the `net_route_scout.app` bundle in Finder, select **Open**, and confirm the dialog (or run `xattr -cr /path/to/net_route_scout.app` in Terminal).
+> - **macOS**: Right-click the `route_scout.app` bundle in Finder, select **Open**, and confirm the dialog (or run `xattr -cr /path/to/route_scout.app` in Terminal).
 
 ---
 

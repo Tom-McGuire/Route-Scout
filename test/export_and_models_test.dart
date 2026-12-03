@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/data/services/export_service.dart';
-import 'package:net_route_scout/domain/models/network_edge.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/domain/models/scan_progress.dart';
-import 'package:net_route_scout/domain/models/trace_hop.dart';
-import 'package:net_route_scout/domain/models/trace_result.dart';
+import 'package:route_scout/data/services/export_service.dart';
+import 'package:route_scout/domain/models/network_edge.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/domain/models/scan_progress.dart';
+import 'package:route_scout/domain/models/trace_hop.dart';
+import 'package:route_scout/domain/models/trace_result.dart';
 
 void main() {
   group('ExportService Tests', () {
@@ -50,7 +50,7 @@ void main() {
         localHostIp: '192.168.1.5',
       );
 
-      expect(payload['app'], 'Net Route Scout');
+      expect(payload['app'], 'Route Scout');
       expect(payload['local_host_ip'], '192.168.1.5');
       expect(payload.containsKey('exported_at'), isTrue);
 

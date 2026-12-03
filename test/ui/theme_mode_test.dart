@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/main.dart';
-import 'package:net_route_scout/ui/views/widgets/node_card_widget.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/main.dart';
+import 'package:route_scout/ui/views/widgets/node_card_widget.dart';
 
 void main() {
   tearDown(() {

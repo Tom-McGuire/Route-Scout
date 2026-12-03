@@ -1,11 +1,11 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/data/services/inter_app_ipc_service.dart';
-import 'package:net_route_scout/data/services/inter_app_launcher.dart';
-import 'package:net_route_scout/domain/models/inter_app_arguments.dart';
-import 'package:net_route_scout/domain/models/network_adapter_info.dart';
-import 'package:net_route_scout/domain/models/network_node.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/data/services/inter_app_ipc_service.dart';
+import 'package:route_scout/data/services/inter_app_launcher.dart';
+import 'package:route_scout/domain/models/inter_app_arguments.dart';
+import 'package:route_scout/domain/models/network_adapter_info.dart';
+import 'package:route_scout/domain/models/network_node.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
 
 void main() {
   group('InterAppArguments Tests', () {

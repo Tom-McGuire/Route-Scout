@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:network_suite_shared/network_suite_shared.dart';
 import 'package:provider/provider.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/domain/models/unknown_device_entry.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/domain/models/unknown_device_entry.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
 import 'device_library_dialog.dart';
 import 'edit_device_dialog.dart';
 
@@ -415,7 +415,7 @@ class _FilterToolbarState extends State<FilterToolbar> {
                     visualDensity: VisualDensity.compact,
                     backgroundColor: AppTheme.inputFill,
                     side: BorderSide(color: AppTheme.borderSubtle, width: 1),
-                    tooltip: 'Manage device library and visibility in Net Route Scout',
+                    tooltip: 'Manage device library and visibility in Route Scout',
                     onPressed: () => DeviceLibraryDialog.show(context),
                   ),
                 ),

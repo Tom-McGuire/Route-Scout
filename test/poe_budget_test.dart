@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/domain/models/switch_poe_status.dart';
+import 'package:route_scout/domain/models/switch_poe_status.dart';
 
 void main() {
   group('SwitchPoeStatus', () {

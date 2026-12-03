@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:net_route_scout/domain/models/interface_health_stats.dart';
-import 'package:net_route_scout/domain/models/network_edge.dart';
+import 'package:route_scout/domain/models/interface_health_stats.dart';
+import 'package:route_scout/domain/models/network_edge.dart';
 
 void main() {
   final sampleTime = DateTime.utc(2026, 11, 18, 12, 0, 0);

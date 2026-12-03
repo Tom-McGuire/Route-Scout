@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:net_route_scout/core/app_theme.dart';
-import 'package:net_route_scout/ui/view_models/topology_view_model.dart';
+import 'package:route_scout/core/app_theme.dart';
+import 'package:route_scout/ui/view_models/topology_view_model.dart';
 
 class AlertBanner extends StatelessWidget {
   const AlertBanner({super.key});
