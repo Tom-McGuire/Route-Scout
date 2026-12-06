@@ -89,6 +89,7 @@ class TopologyViewModel extends ChangeNotifier {
   TopologySnapshot? _activeBaseline;
   bool _compareToBaseline = false;
   bool _showDiffDrawer = false;
+  bool _isDemoMode = false;
 
   // Preferences & Memoization State (P2, P6, I2)
   String _lastSnmpCommunity = 'public';
@@ -127,6 +128,7 @@ class TopologyViewModel extends ChangeNotifier {
   TopologySnapshot? get activeBaseline => _activeBaseline;
   bool get compareToBaseline => _compareToBaseline;
   bool get showDiffDrawer => _showDiffDrawer;
+  bool get isDemoMode => _isDemoMode;
   String get lastSnmpCommunity => _lastSnmpCommunity;
   Map<String, String> get savedTargetProfiles => Map.unmodifiable(_savedTargetProfiles);
 
@@ -1225,6 +1227,7 @@ class TopologyViewModel extends ChangeNotifier {
 
   void clearGraph() {
     stopPassiveL2Scans();
+    _isDemoMode = false;
     _repository.clear();
     _scanProgress = const ScanProgress();
     _statusBannerText = null;
@@ -1529,6 +1532,23 @@ class TopologyViewModel extends ChangeNotifier {
     _statusBannerText = null;
     _dismissedAlertsSignature = null;
     _notify();
+  }
+
+  /// Starts the interactive Demo Spotlight Walkthrough with strictly in-memory
+  /// demo data (never persisted to `SharedDeviceDatabase`).
+  void startDemoWalkthrough() {
+    if (_scanProgress.isScanning) return;
+    _viewMode = TopologyViewMode.graph;
+    _isDemoMode = true;
+    loadDemoTopology();
+  }
+
+  /// Ends the interactive Demo Spotlight Walkthrough and automatically clears
+  /// all demo nodes, edges, traces, and selection state.
+  void endDemoWalkthrough() {
+    if (!_isDemoMode) return;
+    _isDemoMode = false;
+    clearGraph();
   }
 
   /// Exports current topology to JSON file.

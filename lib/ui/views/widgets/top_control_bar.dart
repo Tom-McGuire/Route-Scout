@@ -4,20 +4,48 @@ import 'package:route_scout/core/constants.dart';
 import 'package:route_scout/domain/models/network_adapter_info.dart';
 import 'package:route_scout/ui/view_models/topology_view_model.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'device_library_dialog.dart';
 import 'multi_range_target_dialog.dart';
 import 'snmp_discovery_dialog.dart';
 
 class TopControlBar extends StatefulWidget {
-  const TopControlBar({super.key});
+  final GlobalKey? zone2TargetKey;
+  final GlobalKey? zone3StartSweepKey;
+  final GlobalKey? zone5ExportKey;
+
+  const TopControlBar({
+    super.key,
+    this.zone2TargetKey,
+    this.zone3StartSweepKey,
+    this.zone5ExportKey,
+  });
 
   @override
   State<TopControlBar> createState() => _TopControlBarState();
 }
 
 class _TopControlBarState extends State<TopControlBar> {
+  static final Uri _userManualUri = Uri.parse(
+    'https://github.com/Tom-McGuire/Route-Scout/blob/main/USER_MANUAL.pdf',
+  );
+
   late final TextEditingController _targetController;
   String _lastSyncedTarget = '';
+
+  Future<void> _openUserManual(BuildContext context) async {
+    final ok = await launchUrl(
+      _userManualUri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not open $_userManualUri in browser.'),
+        ),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -176,102 +204,108 @@ class _TopControlBarState extends State<TopControlBar> {
                         ),
                         const SizedBox(width: 10),
 
-                        // Target Input Field
-                        Text(
-                          'Target:',
-                          style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          height: 32,
-                          width: 190,
-                          decoration: BoxDecoration(
-                            color: AppTheme.inputFill,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppTheme.borderSubtle),
-                          ),
-                          child: TextField(
-                            controller: _targetController,
-                            enabled: !isScanning,
-                            onChanged: (val) {
-                              _lastSyncedTarget = val;
-                              vm.setTargetInput(val);
-                            },
-                            onSubmitted: (_) {
-                              if (!isScanning) {
-                                if (_targetController.text.trim().isNotEmpty) {
-                                  vm.setTargetInput(_targetController.text.trim());
-                                }
-                                vm.startSweep();
-                              }
-                            },
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontFamily: 'monospace',
-                              color: AppTheme.textPrimary,
+                        // Target Input Field & Multi-Range Builder (Zone 2)
+                        Row(
+                          key: widget.zone2TargetKey,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Target:',
+                              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                             ),
-                            decoration: InputDecoration(
-                              isDense: true,
-                              hintText: 'CIDR, IP, or Multi-Range...',
-                              hintStyle: TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              prefixIcon: Icon(Icons.hub_outlined, size: 14, color: AppTheme.primaryAccent),
-                              suffixIcon: _targetController.text.isNotEmpty && !isScanning
-                                  ? IconButton(
-                                      icon: const Icon(Icons.clear, size: 14),
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-                                      onPressed: () {
-                                        _targetController.clear();
-                                        _lastSyncedTarget = '';
-                                        vm.setTargetInput('');
-                                      },
-                                    )
-                                  : null,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Tooltip(
-                          message: 'Build Multi-Range Target',
-                          child: Container(
-                            height: 32,
-                            width: 32,
-                            decoration: BoxDecoration(
-                              color: AppTheme.inputFill,
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppTheme.borderSubtle),
-                            ),
-                            child: IconButton(
-                              icon: Icon(
-                                Icons.playlist_add,
-                                size: 16,
-                                color: isScanning ? AppTheme.textMuted : AppTheme.primaryAccent,
+                            const SizedBox(width: 6),
+                            Container(
+                              height: 32,
+                              width: 190,
+                              decoration: BoxDecoration(
+                                color: AppTheme.inputFill,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: AppTheme.borderSubtle),
                               ),
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                              onPressed: isScanning
-                                  ? null
-                                  : () async {
-                                      final built = await MultiRangeTargetDialog.show(
-                                        context,
-                                        initialTarget: _targetController.text.trim(),
-                                        localHostIp: vm.localHostIp,
-                                        savedProfiles: vm.savedTargetProfiles,
-                                        onSaveProfile: vm.saveTargetProfile,
-                                        onDeleteProfile: vm.deleteTargetProfile,
-                                      );
-                                      if (built != null && mounted) {
-                                        _targetController.text = built;
-                                        _lastSyncedTarget = built;
-                                        vm.setTargetInput(built);
-                                      }
-                                    },
+                              child: TextField(
+                                controller: _targetController,
+                                enabled: !isScanning,
+                                onChanged: (val) {
+                                  _lastSyncedTarget = val;
+                                  vm.setTargetInput(val);
+                                },
+                                onSubmitted: (_) {
+                                  if (!isScanning) {
+                                    if (_targetController.text.trim().isNotEmpty) {
+                                      vm.setTargetInput(_targetController.text.trim());
+                                    }
+                                    vm.startSweep();
+                                  }
+                                },
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: 'monospace',
+                                  color: AppTheme.textPrimary,
+                                ),
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  hintText: 'CIDR, IP, or Multi-Range...',
+                                  hintStyle: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  prefixIcon: Icon(Icons.hub_outlined, size: 14, color: AppTheme.primaryAccent),
+                                  suffixIcon: _targetController.text.isNotEmpty && !isScanning
+                                      ? IconButton(
+                                          icon: const Icon(Icons.clear, size: 14),
+                                          padding: EdgeInsets.zero,
+                                          constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                                          onPressed: () {
+                                            _targetController.clear();
+                                            _lastSyncedTarget = '';
+                                            vm.setTargetInput('');
+                                          },
+                                        )
+                                      : null,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 4),
+                            Tooltip(
+                              message: 'Build Multi-Range Target',
+                              child: Container(
+                                height: 32,
+                                width: 32,
+                                decoration: BoxDecoration(
+                                  color: AppTheme.inputFill,
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: AppTheme.borderSubtle),
+                                ),
+                                child: IconButton(
+                                  icon: Icon(
+                                    Icons.playlist_add,
+                                    size: 16,
+                                    color: isScanning ? AppTheme.textMuted : AppTheme.primaryAccent,
+                                  ),
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                  onPressed: isScanning
+                                      ? null
+                                      : () async {
+                                          final built = await MultiRangeTargetDialog.show(
+                                            context,
+                                            initialTarget: _targetController.text.trim(),
+                                            localHostIp: vm.localHostIp,
+                                            savedProfiles: vm.savedTargetProfiles,
+                                            onSaveProfile: vm.saveTargetProfile,
+                                            onDeleteProfile: vm.deleteTargetProfile,
+                                          );
+                                          if (built != null && mounted) {
+                                            _targetController.text = built;
+                                            _lastSyncedTarget = built;
+                                            vm.setTargetInput(built);
+                                          }
+                                        },
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(width: 6),
 
@@ -365,6 +399,7 @@ class _TopControlBarState extends State<TopControlBar> {
 
                         // ==================== ZONE 3: PRIMARY ACTIONS ====================
                         FilledButton.icon(
+                          key: widget.zone3StartSweepKey,
                           onPressed: () {
                             if (isScanning) {
                               vm.cancelSweep();
@@ -431,10 +466,30 @@ class _TopControlBarState extends State<TopControlBar> {
                         const SizedBox(width: 8),
 
                         OutlinedButton.icon(
-                          onPressed: isScanning ? null : vm.loadDemoTopology,
-                          icon: const Icon(Icons.play_circle_outline, size: 15),
-                          label: const Text('Load Demo', style: TextStyle(fontSize: 11)),
+                          onPressed: isScanning
+                              ? null
+                              : (vm.isDemoMode
+                                  ? vm.endDemoWalkthrough
+                                  : vm.startDemoWalkthrough),
+                          icon: Icon(
+                            vm.isDemoMode
+                                ? Icons.stop_circle_outlined
+                                : Icons.play_circle_outline,
+                            size: 15,
+                            color: vm.isDemoMode ? AppTheme.warning : null,
+                          ),
+                          label: Text(
+                            vm.isDemoMode ? 'Exit Demo' : 'Demo',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: vm.isDemoMode ? FontWeight.w600 : FontWeight.normal,
+                              color: vm.isDemoMode ? AppTheme.warning : null,
+                            ),
+                          ),
                           style: OutlinedButton.styleFrom(
+                            side: vm.isDemoMode
+                                ? BorderSide(color: AppTheme.warning)
+                                : null,
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                           ),
@@ -446,79 +501,85 @@ class _TopControlBarState extends State<TopControlBar> {
                         const SizedBox(width: 8),
 
                         // ==================== ZONE 5: CLEAR & EXPORT ====================
-                        OutlinedButton.icon(
-                          onPressed: (isScanning || vm.nodes.length <= 1) ? null : vm.clearGraph,
-                          icon: const Icon(Icons.delete_sweep_outlined, size: 15),
-                          label: const Text('Clear', style: TextStyle(fontSize: 11)),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.error,
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-
-                        // Export Menu (Styled as bordered chip per specification)
-                        PopupMenuButton<String>(
-                          tooltip: 'Export',
-                          enabled: vm.nodes.isNotEmpty,
-                          onSelected: (val) {
-                            if (val == 'file') {
-                              vm.exportTopologyJson().then((path) {
-                                if (path != null && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Topology exported to $path')),
-                                  );
-                                }
-                              });
-                            } else if (val == 'clipboard') {
-                              vm.copyJsonToClipboard().then((_) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('JSON copied to clipboard')),
-                                  );
-                                }
-                              });
-                            }
-                          },
-                          itemBuilder: (ctx) => const [
-                            PopupMenuItem(
-                              value: 'file',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.file_download, size: 16),
-                                  SizedBox(width: 8),
-                                  Text('Save JSON File...', style: TextStyle(fontSize: 12)),
-                                ],
+                        Row(
+                          key: widget.zone5ExportKey,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: (isScanning || vm.nodes.length <= 1) ? null : vm.clearGraph,
+                              icon: const Icon(Icons.delete_sweep_outlined, size: 15),
+                              label: const Text('Clear', style: TextStyle(fontSize: 11)),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppTheme.error,
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                               ),
                             ),
-                            PopupMenuItem(
-                              value: 'clipboard',
-                              child: Row(
-                                children: [
-                                  Icon(Icons.copy, size: 16),
-                                  SizedBox(width: 8),
-                                  Text('Copy JSON to Clipboard', style: TextStyle(fontSize: 12)),
-                                ],
+                            const SizedBox(width: 8),
+
+                            // Export Menu (Styled as bordered chip per specification)
+                            PopupMenuButton<String>(
+                              tooltip: 'Export',
+                              enabled: vm.nodes.isNotEmpty,
+                              onSelected: (val) {
+                                if (val == 'file') {
+                                  vm.exportTopologyJson().then((path) {
+                                    if (path != null && context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Topology exported to $path')),
+                                      );
+                                    }
+                                  });
+                                } else if (val == 'clipboard') {
+                                  vm.copyJsonToClipboard().then((_) {
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('JSON copied to clipboard')),
+                                      );
+                                    }
+                                  });
+                                }
+                              },
+                              itemBuilder: (ctx) => const [
+                                PopupMenuItem(
+                                  value: 'file',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.file_download, size: 16),
+                                      SizedBox(width: 8),
+                                      Text('Save JSON File...', style: TextStyle(fontSize: 12)),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuItem(
+                                  value: 'clipboard',
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.copy, size: 16),
+                                      SizedBox(width: 8),
+                                      Text('Copy JSON to Clipboard', style: TextStyle(fontSize: 12)),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: AppTheme.borderSubtle),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.download, size: 15, color: AppTheme.textSecondary),
+                                    const SizedBox(width: 6),
+                                    Text('Export', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
+                                    Icon(Icons.arrow_drop_down, size: 14, color: AppTheme.textSecondary),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppTheme.borderSubtle),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.download, size: 15, color: AppTheme.textSecondary),
-                                const SizedBox(width: 6),
-                                Text('Export', style: TextStyle(fontSize: 11, color: AppTheme.textSecondary)),
-                                Icon(Icons.arrow_drop_down, size: 14, color: AppTheme.textSecondary),
-                              ],
-                            ),
-                          ),
                         ),
                         const SizedBox(width: 8),
 
@@ -555,6 +616,16 @@ class _TopControlBarState extends State<TopControlBar> {
                               ),
                             ],
                           ),
+                        ),
+                        const SizedBox(width: 6),
+
+                        // User Manual (PDF) Help Button (Issue #9)
+                        IconButton(
+                          tooltip: 'User Manual (PDF)',
+                          icon: Icon(Icons.help_outline, size: 18, color: AppTheme.textSecondary),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                          onPressed: () => _openUserManual(context),
                         ),
                       ],
                     ),

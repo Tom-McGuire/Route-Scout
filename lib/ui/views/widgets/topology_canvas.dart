@@ -379,7 +379,7 @@ class _TopologyCanvasState extends State<TopologyCanvas> {
             mainAxisSize: MainAxisSize.min,
             children: [
               FilledButton.icon(
-                onPressed: vm.loadDemoTopology,
+                onPressed: vm.startDemoWalkthrough,
                 icon: const Icon(Icons.auto_awesome, size: 16),
                 label: const Text('Load Demo Enterprise Network'),
                 style: FilledButton.styleFrom(

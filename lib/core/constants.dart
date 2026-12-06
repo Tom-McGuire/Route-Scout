@@ -1,7 +1,7 @@
 class AppConstants {
   static const String appTitle = 'Route Scout';
   static const String appSubtitle = 'Visual Network Topology Mapper';
-  static const String appVersion = 'v0.8.3.Beta';
+  static const String appVersion = 'v0.8.4.Beta';
   static const String sourceAppName = 'route-scout';
 
   static const int defaultConcurrency = 4;

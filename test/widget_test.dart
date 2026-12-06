@@ -19,16 +19,16 @@ void main() {
     expect(find.text('Visual Network Topology Mapper'), findsOneWidget);
 
     // Verify Controls & Buttons
-    expect(find.text('Load Demo'), findsOneWidget);
+    expect(find.text('Demo'), findsOneWidget);
     expect(find.text('Start Sweep'), findsOneWidget);
     expect(find.byIcon(Icons.radar), findsWidgets);
 
     // Verify Empty State is visible initially
     expect(find.text('No Network Routes Traced'), findsOneWidget);
 
-    // Click Load Demo
-    await tester.ensureVisible(find.text('Load Demo'));
-    await tester.tap(find.text('Load Demo'));
+    // Click Demo
+    await tester.ensureVisible(find.text('Demo'));
+    await tester.tap(find.text('Demo'));
     await tester.pumpAndSettle();
 
     // Verify Demo network loaded nodes

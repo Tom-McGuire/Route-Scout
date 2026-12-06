@@ -326,8 +326,8 @@ void main() {
       // Verify Start Sweep is present
       expect(find.text('Start Sweep'), findsOneWidget);
 
-      // Verify Load Demo, Device Library, and Clear are present
-      expect(find.text('Load Demo'), findsOneWidget);
+      // Verify Demo, Device Library, and Clear are present
+      expect(find.text('Demo'), findsOneWidget);
       expect(find.text('Device Library'), findsOneWidget);
       expect(find.text('Clear'), findsOneWidget);
       expect(find.text('Export'), findsOneWidget);

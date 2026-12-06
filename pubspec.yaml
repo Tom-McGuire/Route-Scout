@@ -2,7 +2,7 @@ name: route_scout
 description: "Route Scout - Visual Multi-Hop Network Topology & Traceroute Mapper"
 publish_to: 'none'
 
-version: 0.8.3+1
+version: 0.8.4+1
 
 environment:
   sdk: ^3.13.0
@@ -21,6 +21,7 @@ dependencies:
   path: ^1.9.1
   dart_snmp: ^3.0.1
   material_ui: ^1.11.0
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
