@@ -2,7 +2,7 @@ name: route_scout
 description: "Route Scout - Visual Multi-Hop Network Topology & Traceroute Mapper"
 publish_to: 'none'
 
-version: 0.8.4+1
+version: 0.8.5+1
 
 environment:
   sdk: ^3.13.0

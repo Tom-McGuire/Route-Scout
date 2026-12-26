@@ -54,13 +54,23 @@ static void my_application_activate(GApplication* application) {
 
   gtk_window_set_default_size(window, 1280, 800);
 
-  // Set application / window icon for Linux taskbar and window decorations
-  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", NULL);
-  if (exe_path != NULL) {
+  // Set application / window icon for Linux taskbar, GNOME Dash, and window decorations
+  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", nullptr);
+  if (exe_path != nullptr) {
     g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
-    g_autofree gchar* icon_path = g_build_filename(exe_dir, "data", "flutter_assets", "assets", "app_icon.png", NULL);
-    if (g_file_test(icon_path, G_FILE_TEST_EXISTS)) {
-      gtk_window_set_icon_from_file(window, icon_path, NULL);
+    const gchar* candidate_paths[] = {
+        "data/flutter_assets/assets/app_icon.png",
+        "data/flutter_assets/assets/icons/app_icon.png",
+        "route_scout.png",
+    };
+    for (gsize i = 0; i < G_N_ELEMENTS(candidate_paths); i++) {
+      g_autofree gchar* icon_path =
+          g_build_filename(exe_dir, candidate_paths[i], nullptr);
+      if (g_file_test(icon_path, G_FILE_TEST_EXISTS)) {
+        gtk_window_set_icon_from_file(window, icon_path, nullptr);
+        gtk_window_set_default_icon_from_file(icon_path, nullptr);
+        break;
+      }
     }
   }
 

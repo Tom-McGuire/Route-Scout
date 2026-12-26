@@ -113,11 +113,24 @@ jobs:
           flutter build windows --release
           Compress-Archive -Path build\windows\x64\runner\Release\* -DestinationPath "${{ github.event.repository.name }}_windows_x64.zip"
 
-      # Step 5b: Build & Package Linux (x64 Tarball)
+      # Step 5b: Build & Package Linux (x64 Tarball with GNOME .desktop entry)
       - name: Build Linux
         if: matrix.target == 'linux'
         run: |
           flutter build linux --release
+          cp assets/app_icon.png build/linux/x64/release/bundle/route_scout.png
+          cat <<'EOF' > build/linux/x64/release/bundle/io.github.tommcguire.route_scout.desktop
+          [Desktop Entry]
+          Version=1.0
+          Type=Application
+          Name=Route Scout
+          Comment=Visual Multi-Hop Network Topology & Traceroute Mapper
+          Exec=route_scout %U
+          Icon=route_scout
+          Terminal=false
+          Categories=Network;Utility;
+          StartupWMClass=io.github.tommcguire.route_scout
+          EOF
           tar -czvf "${{ github.event.repository.name }}_linux_x64.tar.gz" -C build/linux/x64/release/bundle .
 
       # Step 5c: Build & Package macOS (Universal Zip)
