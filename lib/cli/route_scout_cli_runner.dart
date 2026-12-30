@@ -48,7 +48,8 @@ class RouteScoutCliRunner extends SuiteCliRunner {
     super.hasTerminal,
     super.environment,
     super.onShutdown,
-  }) : _icmpService = icmpService ?? IcmpService(),
+  }) : _errSinkForPrint = errSink ?? stderr,
+       _icmpService = icmpService ?? IcmpService(),
        _tracerouteService = tracerouteService ?? TracerouteService(),
        _arpService = arpService ?? ArpService(),
        _snmpDiscoverer =
@@ -82,12 +83,25 @@ class RouteScoutCliRunner extends SuiteCliRunner {
     addCommand(_GuiCommand());
   }
 
+  final StringSink _errSinkForPrint;
   final IcmpService _icmpService;
   final TracerouteService _tracerouteService;
   final ArpService _arpService;
   final SnmpDiscoverCallback _snmpDiscoverer;
   final AdaptersProvider _adaptersProvider;
   final SuiteRuntimeRegistry? runtimeRegistry;
+
+  /// Defense-in-depth: redirect any stray third-party `print()` calls (such as
+  /// `package:logging` listeners) to stderr so stdout remains pure JSON.
+  @override
+  Future<int> run(Iterable<String> args) {
+    return runZoned(
+      () => super.run(args),
+      zoneSpecification: ZoneSpecification(
+        print: (_, _, _, line) => _errSinkForPrint.writeln(line),
+      ),
+    );
+  }
 
   IcmpService get icmpService => _icmpService;
   TracerouteService get tracerouteService => _tracerouteService;

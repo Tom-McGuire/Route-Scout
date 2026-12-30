@@ -278,6 +278,57 @@ void main() {
       expect(diffData['blockingEdges'], isA<List>());
       expect(diffData['vlanMismatches'], isA<List>());
     });
+
+    test('zoned print() output is redirected to stderr so stdout stays pure JSON (Issue #17)', () async {
+      final out = StringBuffer();
+      final err = StringBuffer();
+      final runner = RouteScoutCliRunner(
+        icmpService: _FakeIcmpService(),
+        tracerouteService: _FakeTracerouteService(),
+        arpService: _FakeArpService(),
+        adaptersProvider: () async => [fakeAdapter],
+        snmpDiscoverer: ({
+          required String targetIp,
+          required String community,
+          required int port,
+        }) async {
+          // Simulate dart_snmp / third-party package:logging print() calls
+          // ignore: avoid_print
+          print('INFO: 2026-12-30 10:51:31.598470: Snmp v2c session initialized.');
+          // ignore: avoid_print
+          print('INFO: 2026-12-30 10:51:31.902226: Socket on $targetIp:$port closed.');
+          return SwitchDiscoveryResult(
+            switchIp: targetIp,
+            sysName: 'Mock-Switch',
+          );
+        },
+        outSink: out,
+        errSink: err,
+        hasTerminal: false,
+      );
+
+      final code = await runner.run([
+        'trace',
+        '--target',
+        '10.0.2.1',
+        '--snmp-community',
+        'public',
+        '--snmp-port',
+        '1161',
+        '--json',
+      ]);
+      expect(code, SuiteExitCode.ok);
+
+      // stdout must parse cleanly as a single valid JSON object with no INFO lines
+      final stdoutText = out.toString().trim();
+      expect(stdoutText.startsWith('{'), isTrue);
+      expect(stdoutText, isNot(contains('INFO:')));
+      final decoded = jsonDecode(stdoutText) as Map<String, dynamic>;
+      expect(decoded['ok'], isTrue);
+
+      // Stray print() lines must be routed to stderr
+      expect(err.toString(), contains('Snmp v2c session initialized.'));
+    });
   });
 
   group('SuiteControlServer dual-protocol & legacy IPC compatibility', () {

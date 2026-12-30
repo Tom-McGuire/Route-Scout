@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:dart_snmp/dart_snmp.dart';
+import 'package:logging/logging.dart';
 import '../../domain/models/igmp_vlan_status.dart';
 import '../../domain/models/interface_health_stats.dart';
 import '../../domain/models/port_vlan_config.dart';
@@ -80,6 +81,7 @@ class SnmpSwitchService {
       version: version,
       retries: 1,
       timeout: defaultTimeout,
+      logLevel: Level.OFF,
     );
 
     String sysName = targetIp;
