@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
+import 'package:network_suite_shared/network_suite_shared.dart';
 import 'package:provider/provider.dart';
 import '../view_models/topology_view_model.dart';
 import '../widgets/guided_tour_overlay.dart';
@@ -13,7 +14,9 @@ import 'widgets/top_control_bar.dart';
 import 'widgets/topology_canvas.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  const MainScreen({super.key, this.controlServer});
+
+  final SuiteControlServer? controlServer;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -47,6 +50,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     if (vm.isScanning) {
       await vm.cancelSweep();
     }
+    await widget.controlServer?.stop();
     return AppExitResponse.exit;
   }
 

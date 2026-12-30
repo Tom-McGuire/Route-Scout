@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 
 class InterAppIpcService {
   static const int routeScoutIpcPort = 44101;
@@ -37,18 +36,18 @@ class InterAppIpcService {
                   onPayload(Map<String, dynamic>.from(decoded));
                 }
               } catch (e) {
-                debugPrint('IPC parse error: $e');
+                stderr.writeln('IPC parse error: $e');
               }
             },
-            onError: (e) => debugPrint('IPC socket stream error: $e'),
+            onError: (e) => stderr.writeln('IPC socket stream error: $e'),
           );
         },
-        onError: (e) => debugPrint('IPC server socket error: $e'),
+        onError: (e) => stderr.writeln('IPC server socket error: $e'),
       );
-      debugPrint('InterAppIpcService listening on port $port');
+      stderr.writeln('InterAppIpcService listening on port $port');
       return _serverSocket;
     } catch (e) {
-      debugPrint('Could not bind IPC port $port: $e');
+      stderr.writeln('Could not bind IPC port $port: $e');
       return null;
     }
   }

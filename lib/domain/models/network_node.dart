@@ -1,4 +1,3 @@
-import 'package:material_ui/material_ui.dart';
 import 'igmp_vlan_status.dart';
 import 'interface_health_stats.dart';
 import 'port_vlan_config.dart';
@@ -34,8 +33,6 @@ class NetworkNode {
   final String? sharedDeviceName;
   final String? deviceCategoryKey;
   final String? sharedNotes;
-  final Color? customCategoryColor;
-  final IconData? customCategoryIcon;
 
   // STP / RSTP & IGMP Querier telemetry
   final bool isStpRootBridge;
@@ -75,8 +72,6 @@ class NetworkNode {
     this.sharedDeviceName,
     this.deviceCategoryKey,
     this.sharedNotes,
-    this.customCategoryColor,
-    this.customCategoryIcon,
     this.isStpRootBridge = false,
     this.stpPriority,
     this.stpBridgeId,
@@ -142,8 +137,6 @@ class NetworkNode {
     String? sharedDeviceName,
     String? deviceCategoryKey,
     String? sharedNotes,
-    Color? customCategoryColor,
-    IconData? customCategoryIcon,
     bool? isStpRootBridge,
     int? stpPriority,
     String? stpBridgeId,
@@ -179,8 +172,6 @@ class NetworkNode {
       sharedDeviceName: sharedDeviceName ?? this.sharedDeviceName,
       deviceCategoryKey: deviceCategoryKey ?? this.deviceCategoryKey,
       sharedNotes: sharedNotes ?? this.sharedNotes,
-      customCategoryColor: customCategoryColor ?? this.customCategoryColor,
-      customCategoryIcon: customCategoryIcon ?? this.customCategoryIcon,
       isStpRootBridge: isStpRootBridge ?? this.isStpRootBridge,
       stpPriority: stpPriority ?? this.stpPriority,
       stpBridgeId: stpBridgeId ?? this.stpBridgeId,

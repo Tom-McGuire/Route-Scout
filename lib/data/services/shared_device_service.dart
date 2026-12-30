@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:material_ui/material_ui.dart';
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'dart:io';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 import '../../core/constants.dart';
 
 class SharedDeviceResolvedInfo {
@@ -8,16 +8,12 @@ class SharedDeviceResolvedInfo {
   final String friendlyName;
   final String categoryKey;
   final String categoryLabel;
-  final IconData categoryIcon;
-  final Color? categoryColor;
 
   const SharedDeviceResolvedInfo({
     required this.device,
     required this.friendlyName,
     required this.categoryKey,
     required this.categoryLabel,
-    required this.categoryIcon,
-    this.categoryColor,
   });
 }
 
@@ -36,7 +32,7 @@ class SharedDeviceService {
         _changeNotifier.add(null);
       });
     } catch (e) {
-      debugPrint('SharedDeviceDatabase init warning: $e');
+      stderr.writeln('SharedDeviceDatabase init warning: $e');
     }
   }
 
@@ -56,21 +52,19 @@ class SharedDeviceService {
     }
   }
 
-  /// Resolves unified category, friendly name, and icon/color for a MAC address.
+  /// Resolves unified category key/label and friendly name for a MAC address (pure Dart).
   SharedDeviceResolvedInfo? resolveDeviceInfo(String rawMac) {
     final dev = getDeviceByMac(rawMac);
     if (dev == null) return null;
 
-    final customCats = SharedDeviceDatabase.instance.getCustomCategories();
-    final unified = dev.getUnifiedCategory(customCats);
+    final rawKey = (dev.deviceType ?? 'other').trim().toLowerCase();
+    final label = DeviceCategory.fromKey(rawKey).label;
 
     return SharedDeviceResolvedInfo(
       device: dev,
       friendlyName: dev.name,
-      categoryKey: dev.deviceType ?? unified.key,
-      categoryLabel: unified.label,
-      categoryIcon: unified.icon,
-      categoryColor: unified.color,
+      categoryKey: rawKey.isNotEmpty ? rawKey : 'other',
+      categoryLabel: label,
     );
   }
 
@@ -105,7 +99,7 @@ class SharedDeviceService {
   }) {
     if (!SharedDeviceDatabase.instance.isInitialized) return;
     final normalized = SharedDevice.normalizeMac(rawMac);
-    final now = DateTime.now();
+    final now = DateTime.now().toUtc();
     final device = SharedDevice(
       macAddress: normalized,
       name: name.trim().isNotEmpty ? name.trim() : 'Device $normalized',
@@ -148,11 +142,5 @@ class SharedDeviceService {
   List<SharedDevice> getIgmpQueriers({Duration? activeWithin}) {
     if (!SharedDeviceDatabase.instance.isInitialized) return const [];
     return SharedDeviceDatabase.instance.getIgmpQueriers(activeWithin: activeWithin);
-  }
-
-  /// Returns all available unified categories for selection dropdowns.
-  List<UnifiedDeviceCategory> getCategories() {
-    if (!SharedDeviceDatabase.instance.isInitialized) return const [];
-    return SharedDeviceDatabase.instance.getUnifiedCategories();
   }
 }

@@ -1,7 +1,6 @@
 import 'dart:collection';
 import 'dart:math' as math;
-import 'package:material_ui/material_ui.dart';
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 import '../../domain/models/interface_health_stats.dart';
 import '../../domain/models/network_edge.dart';
 import '../../domain/models/network_node.dart';
@@ -274,8 +273,6 @@ class TopologyRepository {
             sharedDeviceName: resolved.friendlyName,
             deviceCategoryKey: resolved.categoryKey,
             isSwitchNode: isSwitchCat ? true : node.isSwitchNode,
-            customCategoryColor: resolved.categoryColor,
-            customCategoryIcon: resolved.categoryIcon,
             sharedNotes: resolved.device.notes,
             isIgmpQuerier: node.isIgmpQuerier || resolved.device.isIgmpQuerier,
             igmpQuerierVersion: node.igmpQuerierVersion ?? resolved.device.igmpQuerierVersion,
@@ -301,8 +298,6 @@ class TopologyRepository {
     String ip, {
     String? name,
     String? category,
-    Color? categoryColor,
-    IconData? categoryIcon,
     String? notes,
     String? macAddress,
     String? vendor,
@@ -312,8 +307,6 @@ class TopologyRepository {
       _nodes[ip] = node.copyWith(
         sharedDeviceName: name,
         deviceCategoryKey: category,
-        customCategoryColor: categoryColor,
-        customCategoryIcon: categoryIcon,
         sharedNotes: notes,
         macAddress: macAddress ?? node.macAddress,
         vendor: vendor ?? node.vendor,

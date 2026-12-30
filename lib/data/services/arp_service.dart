@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 
 class ArpService {
   ArpService({ArpCacheParser? parser}) : _parser = parser ?? ArpCacheParser();

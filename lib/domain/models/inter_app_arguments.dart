@@ -4,6 +4,11 @@ class InterAppArguments {
   final String? adapterIp;
   final String? adapterName;
   final bool autoStart;
+  final int? controlPort;
+  final String? controlHost;
+  final String? controlToken;
+  final bool noControlServer;
+  final String? dataDir;
 
   const InterAppArguments({
     this.target,
@@ -11,6 +16,11 @@ class InterAppArguments {
     this.adapterIp,
     this.adapterName,
     this.autoStart = false,
+    this.controlPort,
+    this.controlHost,
+    this.controlToken,
+    this.noControlServer = false,
+    this.dataDir,
   });
 
   String? get effectiveTarget =>
@@ -24,26 +34,61 @@ class InterAppArguments {
       adapterName != null ||
       autoStart;
 
-  /// Parses command line arguments (e.g. `--target <ip>`, `--adapter-ip <ip>`, etc.)
+  /// Parses command line arguments (supports both `--flag value` and `--flag=value`).
   factory InterAppArguments.fromArgs(List<String> args) {
     String? target;
     String? subnet;
     String? adapterIp;
     String? adapterName;
     bool autoStart = false;
+    int? controlPort;
+    String? controlHost;
+    String? controlToken;
+    bool noControlServer = false;
+    String? dataDir;
+
+    String? readOpt(String flag, int index) {
+      final arg = args[index];
+      if (arg == flag && index + 1 < args.length) {
+        return args[index + 1];
+      }
+      if (arg.startsWith('$flag=')) {
+        return arg.substring(flag.length + 1);
+      }
+      return null;
+    }
 
     for (int i = 0; i < args.length; i++) {
       final arg = args[i];
-      if (arg == '--target' && i + 1 < args.length) {
-        target = args[++i];
-      } else if (arg == '--subnet' && i + 1 < args.length) {
-        subnet = args[++i];
-      } else if (arg == '--adapter-ip' && i + 1 < args.length) {
-        adapterIp = args[++i];
-      } else if (arg == '--adapter-name' && i + 1 < args.length) {
-        adapterName = args[++i];
+      if (arg == '--target' || arg.startsWith('--target=')) {
+        target = readOpt('--target', i);
+        if (arg == '--target' && i + 1 < args.length) i++;
+      } else if (arg == '--subnet' || arg.startsWith('--subnet=')) {
+        subnet = readOpt('--subnet', i);
+        if (arg == '--subnet' && i + 1 < args.length) i++;
+      } else if (arg == '--adapter-ip' || arg.startsWith('--adapter-ip=')) {
+        adapterIp = readOpt('--adapter-ip', i);
+        if (arg == '--adapter-ip' && i + 1 < args.length) i++;
+      } else if (arg == '--adapter-name' || arg.startsWith('--adapter-name=')) {
+        adapterName = readOpt('--adapter-name', i);
+        if (arg == '--adapter-name' && i + 1 < args.length) i++;
       } else if (arg == '--auto-start') {
         autoStart = true;
+      } else if (arg == '--control-port' || arg.startsWith('--control-port=')) {
+        final raw = readOpt('--control-port', i);
+        if (raw != null) controlPort = int.tryParse(raw.trim());
+        if (arg == '--control-port' && i + 1 < args.length) i++;
+      } else if (arg == '--control-host' || arg.startsWith('--control-host=')) {
+        controlHost = readOpt('--control-host', i);
+        if (arg == '--control-host' && i + 1 < args.length) i++;
+      } else if (arg == '--control-token' || arg.startsWith('--control-token=')) {
+        controlToken = readOpt('--control-token', i);
+        if (arg == '--control-token' && i + 1 < args.length) i++;
+      } else if (arg == '--no-control-server') {
+        noControlServer = true;
+      } else if (arg == '--data-dir' || arg.startsWith('--data-dir=')) {
+        dataDir = readOpt('--data-dir', i);
+        if (arg == '--data-dir' && i + 1 < args.length) i++;
       }
     }
 
@@ -53,6 +98,11 @@ class InterAppArguments {
       adapterIp: adapterIp,
       adapterName: adapterName,
       autoStart: autoStart,
+      controlPort: controlPort,
+      controlHost: controlHost,
+      controlToken: controlToken,
+      noControlServer: noControlServer,
+      dataDir: dataDir,
     );
   }
 

@@ -10,7 +10,7 @@ import '../../data/repositories/topology_repository.dart';
 import '../../data/services/arp_service.dart';
 import '../../data/services/baseline_storage_service.dart';
 import '../../data/services/demo_data_generator.dart';
-import '../../data/services/export_service.dart';
+import '../services/ui_export_helper.dart';
 import '../../data/services/icmp_service.dart';
 import '../../data/services/l2_role_sniffer_service.dart';
 import '../../data/services/network_adapter_service.dart';
@@ -1553,7 +1553,7 @@ class TopologyViewModel extends ChangeNotifier {
 
   /// Exports current topology to JSON file.
   Future<String?> exportTopologyJson() async {
-    return ExportService.exportToJsonFile(
+    return UiExportHelper.exportTopologyToJsonFile(
       nodes: _repository.nodes,
       edges: _repository.edges,
       traces: _repository.traces,
@@ -1606,11 +1606,11 @@ class TopologyViewModel extends ChangeNotifier {
   Future<String?> exportBaselineJson() async {
     final baseline = _activeBaseline;
     if (baseline == null) return null;
-    return BaselineStorageService.exportSnapshotToFile(baseline);
+    return UiExportHelper.exportBaselineSnapshotToFile(baseline);
   }
 
   Future<bool> importBaselineJson() async {
-    final loaded = await BaselineStorageService.importSnapshotFromFile();
+    final loaded = await UiExportHelper.importBaselineSnapshotFromFile();
     if (loaded == null) return false;
     _activeBaseline = loaded;
     _compareToBaseline = true;
@@ -1622,7 +1622,7 @@ class TopologyViewModel extends ChangeNotifier {
 
   /// Copies JSON to clipboard.
   Future<void> copyJsonToClipboard() async {
-    await ExportService.copyJsonToClipboard(
+    await UiExportHelper.copyTopologyJsonToClipboard(
       nodes: _repository.nodes,
       edges: _repository.edges,
       traces: _repository.traces,

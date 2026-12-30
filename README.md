@@ -1,154 +1,117 @@
-# Route Scout (Visual Topology & Multi-Hop Traceroute Mapper)
+# Route Scout — Visual Traceroute & Multi-Hop Network Topology Mapper
 
 <p align="center">
   <img src="assets/app_icon.png" width="128" height="128" alt="Route Scout Icon" />
 </p>
 
-A high-performance, dark-first desktop network diagnostic and visual topology tool built with **Flutter Desktop**, designed to discover, trace, and interactively map multi-hop network paths across local and routed infrastructure.
+Troubleshooting an unfamiliar LAN or routed show network usually means running dozens of CLI `traceroute` / `tracert` commands by hand and mentally piecing together which gateways, firewalls, or core switches your traffic actually crosses. **Route Scout** replaces that manual guesswork with an interactive **visual traceroute for Windows, Linux, and macOS** that lets you **map multi-hop network paths** across entire subnets and immediately **identify shared gateway hops**, Layer 2 switch uplinks, STP ring splits, and VLAN mismatches in one unified graph.
 
-Part of the **Network Suite** family of standalone network utilities.
+<p align="center">
+  <a href="USER_MANUAL.pdf"><strong>📖 Read the User Manual (USER_MANUAL.pdf)</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="https://github.com/Tom-McGuire/Route-Scout/releases"><strong>⬇️ Download Route Scout Releases</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="https://github.com/Tom-McGuire/Net-App-Launcher"><strong>🚀 Get Scout Launcher</strong></a>
+</p>
 
----
-
-## 🎯 Executive Summary & Purpose
-
-Diagnosing multi-hop enterprise networks, campus subnets, or lab environments often requires running multiple command-line `traceroute` or `tracert` commands and mentally assembling how packets traverse routers, firewalls, and switches. 
-
-**Route Scout** automates this workflow:
-1. Accepts individual IP addresses, CIDR blocks (e.g. `192.168.1.0/24`), or IP ranges (e.g. `10.0.0.1-50`).
-2. Performs an initial rapid pre-flight ICMP sweep to eliminate dead addresses and prime the local operating system's ARP cache.
-3. Spawns an asynchronous worker pool running native operating system trace commands (`traceroute` / `tracepath` on Linux, `tracert` on Windows, `traceroute` on macOS).
-4. Merges discovered intermediate hops into a consolidated directed acyclic graph (DAG) where shared infrastructure (default gateways, core distribution switches, firewalls) is merged into single nodes and diverging branches visually expand outward.
-5. Links directly into the cross-process **Shared Device Database (`shared_devices.db`)**, displaying user-assigned friendly names (e.g. *"Main Gateway Router"*, *"Accounting SQL Server"*, *"CEO MacBook"*) and custom category icons directly on the network canvas.
+<p align="center">
+  <img src="docs/images/route-scout-path-highlight.gif" width="900" alt="Route Scout zooming the multi-hop DAG topology canvas and highlighting a switch path in magenta" />
+</p>
 
 ---
 
-## 🚀 Key Features
+## Download & Scout Launcher
 
-- **Visual Directed Acyclic Graph (DAG) Topology**:
-  - **Left-to-Right Layered Layout**: Positions your host machine on the far left, intermediate routing hops in the center, and terminal devices expanding outward to the right.
-  - **Semantic Color Coding**:
-    - 💻 **Host Machine**: Electric Indigo (`#6366F1`)
-    - 🔀 **Intermediate Routers / Switches**: Cyan Wave (`#38BDF8`) with routed target counters (e.g. *➔ 4 targets*)
-    - 🎯 **Target Endpoints**: Emerald Green (`#10B981`) with final RTT latency
-    - ❓ **Filtered / Unresponsive Hops (`* * *`)**: Dim Slate Gray (`#64748B`) with dashed borders to preserve path continuity
-  - **Smooth Zoom & Pan**: Wrapped in `InteractiveViewer` (`0.1x` to `3.5x` scale) with mouse-wheel zoom, drag-to-pan, and viewport controls.
+The easiest way to install, update, and run Route Scout alongside the rest of the Network Suite (with shared device naming, synchronized Dark/Light mode, and one-click adapter handoff) is via [**Scout Launcher**](https://github.com/Tom-McGuire/Net-App-Launcher):
 
-- **Shared Device Database Integration (`shared_devices.db`)**:
-  - Automatically queries the suite's shared hardware identity database by MAC address.
-  - Displays user-assigned device friendly names and custom category badges instead of cryptic IP addresses.
-  - Includes an inline **Device Editor**: inspect any node, update friendly names, categories, and notes, and persist immediately to SQLite in WAL mode with real-time reactive UI updates.
-
-- **Two-Phase Discovery Pipeline**:
-  - **Phase 1 (Pre-Flight ICMP Sweep)**: Sweeps candidate ranges to weed out unassigned IPs and primes the kernel ARP table.
-  - **Phase 2 (Traceroute Worker Pool)**: Spawns parallel trace jobs (configurable from 2 to 16 workers, default 4) to trace only active devices.
-
-- **Background Kernel ARP Cache Harvester**:
-  - Reads the local OS ARP table (`ip neigh` on Linux, `arp -a` on Windows/macOS) in the background to correlate L3 IP addresses with L2 MAC addresses and IEEE OUI hardware vendors.
-
-- **Interactive Path Traversal Highlighting**:
-  - Clicking any node activates **Path Highlight Mode**: illuminates the exact path back to the host and all routed downstream targets in glowing magenta (`#EC4899`), while dimming unrelated network nodes to 15% opacity.
-
-- **Step-by-Step Traversal Breadcrumb & Route Table**:
-  - Inspect exact path hops:
-    $$\text{Local PC} \longrightarrow \text{Gateway (192.168.1.1)} \longrightarrow \text{Core Switch (10.0.1.1)} \longrightarrow \text{Target (10.0.1.45)}$$
-  - Multi-view workspace: switch effortlessly between the **Interactive Graph Canvas**, a high-density **Route Table View**, or a synchronized **Split View**.
-
-- **Clean Process Lifecycle**:
-  - Implements `WidgetsBindingObserver.didRequestAppExit` to ensure zero orphaned background ping or traceroute processes upon closing the application.
-
-- **Inter-App Suite Integration (ARP Scout ↔ Route Scout)**:
-  - **Inbound Trace Commands**: Accepts `--target <ip>`, `--adapter-ip <ip>`, `--adapter-name <name>`, and `--auto-start` via CLI or loopback socket IPC (port `44101`), automatically selecting the matching physical network adapter.
-  - **Outbound Subnet Sweeps**: Right-click any node on the Topology Canvas or Route Table, or click the action button in the Node Inspector Card to trigger a subnet sweep in **ARP Scout** via warm handoff (IPC port `44102`) or cold process launch.
-
-- **One-Click Demo Network**:
-  - Includes a realistic enterprise multi-hop demo topology to immediately test and explore all features offline.
+- **Install All Suite Tools:** Download [**Scout Launcher Releases**](https://github.com/Tom-McGuire/Net-App-Launcher/releases)
+- **Standalone Download:** Grab Windows (`.zip`), Linux (`.tar.gz`), or macOS (`.zip`) builds directly from [**Route-Scout Releases**](https://github.com/Tom-McGuire/Route-Scout/releases)
+- **Full Documentation:** See [`USER_MANUAL.pdf`](USER_MANUAL.pdf) for a complete walkthrough of the 5-tier workspace, Layer 2 diagnostics, baseline diffing, and CLI flags (also accessible in-app via the `?` button in the Top Control Bar).
 
 ---
 
-## 🛠️ Architecture
+## Map Multi-Hop Network Paths & Identify Shared Gateway Hops
 
-```
-lib/
-├── core/
-│   ├── app_theme.dart               # Material 3 Dark theme tokens (#141414 / #1E1E1E / #007ACC)
-│   └── constants.dart               # App configuration & versioning
-├── data/
-│   ├── repositories/
-│   │   └── topology_repository.dart # DAG state, node deduplication & breadcrumb solver
-│   └── services/
-│       ├── arp_service.dart         # System ARP table reader & OUI vendor lookup
-│       ├── demo_data_generator.dart # Enterprise multi-hop sample dataset
-│       ├── export_service.dart      # JSON topology export & clipboard handler
-│       ├── icmp_service.dart        # Rapid pre-flight ICMP echo sweep
-│       ├── shared_device_service.dart # SQLite shared_devices.db client & category resolver
-│       └── traceroute_service.dart  # Native OS traceroute spawner & worker pool
-├── domain/
-│   └── models/
-│       ├── network_edge.dart        # Graph edge with target reference tracking
-│       ├── network_node.dart        # Deduplicated node with Shared Device metadata
-│       ├── scan_progress.dart       # Two-phase progress model
-│       ├── trace_hop.dart           # Parsed single-hop telemetry
-│       └── trace_result.dart        # Multi-hop trace result
-└── ui/
-    ├── view_models/
-    │   └── topology_view_model.dart # ChangeNotifier state coordinator
-    └── views/
-        ├── main_screen.dart         # 5-tier desktop screen layout & lifecycle observer
-        └── widgets/
-            ├── alert_banner.dart    # Live progress bar & status notifications
-            ├── detail_inspector_panel.dart # Click-to-inspect device & path drawer
-            ├── edit_device_dialog.dart     # Modal for updating shared device identities
-            ├── filter_toolbar.dart         # Target input, presets, workers & search
-            ├── node_card_widget.dart       # Semantic node card with highlight glows
-            ├── route_table_view.dart       # Virtualized route table with sortable columns
-            ├── top_control_bar.dart        # Title, host info, DB sync & export controls
-            └── topology_canvas.dart        # Interactive DAG canvas with bezier curves
+<p align="center">
+  <img src="docs/images/route-scout-topology.png" width="900" alt="Route Scout multi-hop DAG topology with friendly device names, magenta path highlight, and Detail Inspector" />
+</p>
+
+- **Concurrent Multi-Range Sweeps (`TargetRangeParser`):** Sweep single IPs, CIDR blocks, hyphenated ranges, or multi-range slices (e.g., `10.101.1.0/25 & 10.101.50.0/24 & 10.101.100/23`, up to 2,048 unique hosts) using the built-in **Multi-Range Target Builder**.
+- **Shared Hop Deduplication & Magenta Path Highlight:** Automatically merges common intermediate routers and firewalls into a Directed Acyclic Graph (DAG). Click any node to highlight its full path back to your local host and inspect hop-by-hop RTT latency.
+- **Layer 2 Switch Diagnostics (SNMPv1/v2c & Passive L2):** Poll managed switches to visualize LLDP/CDP links, **STP Root Bridge & blocking ring splits**, **IGMP Multicast Queriers**, **VLAN trunk mismatches**, **PoE budget bars**, and **degraded link speeds / CRC errors**.
+- **Baseline Snapshots & Live Drift Diffing:** Save a signed-off topology snapshot and compare live sweeps to flag `MISSING`, `+ NEW`, and `DRIFT` nodes or links before showtime.
+- **Interactive Demo Spotlight Walkthrough:** Click **Demo** in the Top Control Bar to explore a full multi-hop enterprise topology in-memory with a 5-step guided tour that clears cleanly on exit.
+- **Network Suite Integration & Headless CLI (`route_scout_cli`):**
+  - Shares friendly device names, categories, and Dark/Light theme mode via `network_suite_shared` (`~/.local/share/NetworkSuite/shared_devices.db`).
+  - Warm handoff with **ARP Scout** over unified `SuiteControlServer` on loopback port `44101`.
+  - Ships with a pure-Dart `route_scout_cli` worker (`trace`, `ping`, `baseline save`, `baseline diff`, `adapters`, `clear`, `gui status|results|shutdown`) for automation, `scout` CLI orchestration, and headless CI/E2E runs.
+
+---
+
+## Dependencies & Platform Notes
+
+### Native OS Traceroute & Capture Tools
+Route Scout uses your operating system's native routing tools for zero-install discovery, plus optional tools for passive Layer 2 inspection:
+
+| Platform | Built-In Traceroute / Ping | Optional Passive L2 Capture (STP / IGMP) |
+| :--- | :--- | :--- |
+| **Windows** | `tracert.exe` & `ping.exe` (built into Windows) | [Npcap](https://npcap.com/) + `tshark` (Wireshark) |
+| **Linux** | `traceroute` or `tracepath`, plus `ping` *(on minimal Debian/Ubuntu distros, install via `sudo apt install traceroute`)* | `tcpdump` or `tshark` (grant non-root capture via `sudo setcap cap_net_raw,cap_net_admin=eip $(which tcpdump)`) |
+| **macOS** | `traceroute` & `ping` (built into macOS) | `tcpdump` or `tshark` |
+
+### Unsigned Binary Notes (Windows SmartScreen & macOS Gatekeeper)
+Route Scout is an independent open-source project and is not yet signed with a commercial Apple Developer or Authenticode certificate:
+
+- **Windows:** If Microsoft Defender SmartScreen prompts *"Windows protected your PC"*, click **More info** → **Run anyway**.
+- **macOS:** Right-click `route_scout.app` in Finder, select **Open**, and confirm the dialog (or run `xattr -cr /path/to/route_scout.app` in Terminal).
+
+---
+
+## Headless CLI (`route_scout_cli`) Quick Start
+
+```bash
+# Check version and machine-readable capabilities
+route_scout_cli version --json
+route_scout_cli capabilities --json
+
+# Run a headless multi-hop trace with optional SNMPv2c switch discovery
+route_scout_cli trace --target 10.101.1.0/25 --snmp-community public --snmp-port 161 --json
+
+# Save a baseline snapshot and diff live STP/VLAN drift
+route_scout_cli baseline save --name "Pre-Show" --file baseline.json --target 10.101.1.0/25 --snmp-community public
+route_scout_cli baseline diff --baseline baseline.json --target 10.101.1.0/25 --snmp-community public --json
+
+# Query a live Route Scout GUI instance on SuiteControlServer (port 44101)
+route_scout_cli gui status --json
 ```
 
 ---
 
-## 📦 Building and Running
+## Building from Source
 
 ### Prerequisites
-- Flutter SDK (3.13+)
-- C++ build tools (Visual Studio 2022 on Windows, Clang/CMake/Ninja on Linux, Xcode on macOS)
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) (`>= 3.47.0`, Dart SDK `^3.13.0`)
+- Desktop build toolchain for your OS (Visual Studio C++ on Windows, Clang/CMake/GTK3/libsqlite3 on Linux, Xcode on macOS)
 
-### Run in Debug Mode
+### Run & Test
 ```bash
-flutter run
-```
+git clone https://github.com/Tom-McGuire/Route-Scout.git
+cd Route-Scout
+flutter pub get
 
-### Run Tests
-```bash
+# Static analysis & full test suite
+flutter analyze
 flutter test
-```
 
-### Build Platform Binaries
-```bash
-# Windows (x64)
-flutter build windows --release
+# Run the desktop GUI
+flutter run -d linux   # or -d windows / -d macos
 
-# Linux (x64)
-flutter build linux --release
-
-# macOS (Universal)
-flutter build macos --release
+# Build the pure-Dart CLI worker bundle
+dart build cli --target=bin/route_scout_cli.dart -o build/cli
 ```
 
 ---
 
-## ⚠️ Security & Code Signing Notes
+## License
 
-> **Note on Windows / macOS Security Prompts:**
->
-> These tools are free, open-source community utilities and are not signed with expensive commercial developer certificates:
->
-> - **Windows**: If Microsoft Defender SmartScreen appears with *"Windows protected your PC"*, click **"More info"** → **"Run anyway"**.
-> - **macOS**: Right-click the `route_scout.app` bundle in Finder, select **Open**, and confirm the dialog (or run `xattr -cr /path/to/route_scout.app` in Terminal).
-
----
-
-## 📄 License
-
-MIT License. Copyright (c) 2026 Tom McGuire.
+This project is part of the **Network Suite** ecosystem. See repository license and documentation for details.

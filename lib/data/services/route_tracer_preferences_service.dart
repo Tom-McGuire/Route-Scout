@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 import 'package:path/path.dart' as p;
 
 class RouteTracerPreferences {

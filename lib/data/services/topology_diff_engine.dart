@@ -1,4 +1,4 @@
-import 'package:network_suite_shared/network_suite_shared.dart';
+import 'package:network_suite_shared/network_suite_shared_core.dart';
 import '../../domain/models/interface_health_stats.dart';
 import '../../domain/models/network_edge.dart';
 import '../../domain/models/network_node.dart';

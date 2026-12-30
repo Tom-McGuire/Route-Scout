@@ -270,7 +270,6 @@ void main() {
           friendlyName: sharedDev.name,
           categoryKey: 'switch',
           categoryLabel: 'Switch',
-          categoryIcon: UnifiedDeviceCategory.resolve('switch').icon,
         ),
       });
 
